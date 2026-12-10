@@ -1,0 +1,11 @@
+measure_id,measure_name,dax,expected_value,sql_value,match,period,note
+M01,Revenue All Months,"CALCULATE ( [Total Revenue], ALL ( 'Date'[Month] ) )",7715820,7715820,TRUE,"Every month, Jan-Jun 2026 (half total on each row)","Monthly revenues ignored: Jan 962,950 - Jun 1,739,180"
+M02,Revenue All Categories,"CALCULATE ( [Total Revenue], ALL ( products[category] ) )",7715820,7715820,TRUE,"Every category, Jan-Jun 2026 (half total on each row)","Category revenues ignored: Electronics 3,559,950 - Stationery 240,960"
+M03,Electronics Revenue,"CALCULATE ( [Total Revenue], products[category] = ""Electronics"" )",3559950,3559950,TRUE,Jan-Jun 2026 (half total),"June alone: PKR 782,350 (44.98% of June's revenue)"
+M04,Revenue Share %,"DIVIDE ( [Total Revenue], CALCULATE ( [Total Revenue], ALL ( products[category] ) ) )",46.14,46.14,TRUE,"Electronics share, Jan-Jun 2026",Shares sum to 100.00%: 46.14 + 27.09 + 23.65 + 3.12
+M05,Customer Revenue (SUMX),"SUMX ( VALUES ( customers[customer_code] ), CALCULATE ( [Total Revenue] ) )",7715820,7715820,TRUE,"Jan-Jun 2026 (251 customers, summed)","Top customer CUST-045: PKR 135,480; median PKR 25,500"
+M06,Online Electronics Revenue,"CALCULATE ( [Total Revenue], orders[channel] = ""Online"", products[category] = ""Electronics"" )",1571350,1571350,TRUE,"Online x Electronics, Jan-Jun 2026",20.37% of the half; 44.14% of all Electronics revenue
+M07,Prior Year Revenue (Date Filter),"CALCULATE ( [Total Revenue], 'Date'[Year] = MAX ( 'Date'[Year] ) - 1 )",1000280,1000280,TRUE,June 2026 vs June 2025,"Prior half total: PKR 5,210,330 (H1 2026 is +48.09%)"
+M08,Running Total Revenue,"CALCULATE ( [Total Revenue], FILTER ( ALL ( 'Date'[Date] ), 'Date'[Date] <= MAX ( 'Date'[Date] ) ) )",7715820,7715820,TRUE,Running total at June 2026,Same numbers as Mini #28 YTD — built by hand here
+M09,Share of Selected Categories %,"DIVIDE ( [Total Revenue], CALCULATE ( [Total Revenue], ALLSELECTED ( products[category] ) ) )",63.01,63.01,TRUE,"Electronics share of selected, Jan-Jun 2026","Selected total PKR 5,649,930 (73.23% of the half)"
+M10,Revenue per Customer (Broken vs Correct),"SUMX ( VALUES ( customers[customer_code] ), CALCULATE ( [Total Revenue] ) )",7715820,7715820,TRUE,Jan-Jun 2026 (correct version),"Broken version: PKR 1,936,670,820 (251.00x too big)"

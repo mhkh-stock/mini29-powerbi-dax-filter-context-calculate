@@ -1,0 +1,7 @@
+# Mini #28 — Power BI DAX Time-Intelligence Pack
+# Standard library + matplotlib + numpy + reportlab
+# (charts + model diagram + build-guide PDF).
+
+matplotlib
+numpy
+reportlab

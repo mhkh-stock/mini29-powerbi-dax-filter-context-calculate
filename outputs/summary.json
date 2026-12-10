@@ -1,0 +1,265 @@
+{
+  "orders_total": 1213,
+  "orders_h1_2026": 550,
+  "orders_2025": 663,
+  "lines_total": 2224,
+  "lines_h1_2026": 1016,
+  "customers": 300,
+  "products": 9,
+  "months": [
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06"
+  ],
+  "net_revenue_total_pkr": 18547390,
+  "net_revenue_h1_2026_pkr": 7715820,
+  "net_revenue_h1_2025_pkr": 5210330,
+  "net_revenue_2025_pkr": 10831570,
+  "measures": {
+    "m01": {
+      "name": "Revenue All Months",
+      "value": 7715820,
+      "unit": "PKR",
+      "period": "Every month, Jan-Jun 2026 (half total on each row)",
+      "note": "Monthly revenues ignored: Jan 962,950 - Jun 1,739,180"
+    },
+    "m02": {
+      "name": "Revenue All Categories",
+      "value": 7715820,
+      "unit": "PKR",
+      "period": "Every category, Jan-Jun 2026 (half total on each row)",
+      "note": "Category revenues ignored: Electronics 3,559,950 - Stationery 240,960"
+    },
+    "m03": {
+      "name": "Electronics Revenue",
+      "value": 3559950,
+      "unit": "PKR",
+      "period": "Jan-Jun 2026 (half total)",
+      "note": "June alone: PKR 782,350 (44.98% of June's revenue)"
+    },
+    "m04": {
+      "name": "Revenue Share %",
+      "value": 46.14,
+      "unit": "%",
+      "period": "Electronics share, Jan-Jun 2026",
+      "note": "Shares sum to 100.00%: 46.14 + 27.09 + 23.65 + 3.12"
+    },
+    "m05": {
+      "name": "Customer Revenue (SUMX)",
+      "value": 7715820,
+      "unit": "PKR",
+      "period": "Jan-Jun 2026 (251 customers, summed)",
+      "note": "Top customer CUST-045: PKR 135,480; median PKR 25,500"
+    },
+    "m06": {
+      "name": "Online Electronics Revenue",
+      "value": 1571350,
+      "unit": "PKR",
+      "period": "Online x Electronics, Jan-Jun 2026",
+      "note": "20.37% of the half; 44.14% of all Electronics revenue"
+    },
+    "m07": {
+      "name": "Prior Year Revenue (Date Filter)",
+      "value": 1000280,
+      "unit": "PKR",
+      "period": "June 2026 vs June 2025",
+      "note": "Prior half total: PKR 5,210,330 (H1 2026 is +48.09%)"
+    },
+    "m08": {
+      "name": "Running Total Revenue",
+      "value": 7715820,
+      "unit": "PKR",
+      "period": "Running total at June 2026",
+      "note": "Same numbers as Mini #28 YTD \u2014 built by hand here"
+    },
+    "m09": {
+      "name": "Share of Selected Categories %",
+      "value": 63.01,
+      "unit": "%",
+      "period": "Electronics share of selected, Jan-Jun 2026",
+      "note": "Selected total PKR 5,649,930 (73.23% of the half)"
+    },
+    "m10": {
+      "name": "Revenue per Customer (Broken vs Correct)",
+      "value": 7715820,
+      "unit": "PKR",
+      "period": "Jan-Jun 2026 (correct version)",
+      "note": "Broken version: PKR 1,936,670,820 (251.00x too big)"
+    }
+  },
+  "monthly_net_revenue_pkr": {
+    "2026-01": 962950,
+    "2026-02": 969380,
+    "2026-03": 989610,
+    "2026-04": 1524010,
+    "2026-05": 1530690,
+    "2026-06": 1739180
+  },
+  "revenue_all_months_pkr": 7715820,
+  "category_revenue_pkr": {
+    "Electronics": 3559950,
+    "Furniture": 2089980,
+    "Kitchen": 1824930,
+    "Stationery": 240960
+  },
+  "category_share_pct": {
+    "Electronics": 46.14,
+    "Furniture": 27.09,
+    "Kitchen": 23.65,
+    "Stationery": 3.12
+  },
+  "electronics_revenue_pkr": 3559950,
+  "electronics_monthly_pkr": {
+    "2026-01": 435250,
+    "2026-02": 517800,
+    "2026-03": 541000,
+    "2026-04": 611750,
+    "2026-05": 671800,
+    "2026-06": 782350
+  },
+  "electronics_share_of_month_pct": {
+    "2026-01": 45.2,
+    "2026-02": 53.42,
+    "2026-03": 54.67,
+    "2026-04": 40.14,
+    "2026-05": 43.89,
+    "2026-06": 44.98
+  },
+  "active_customers_h1_2026": 251,
+  "customer_revenue_sumx_pkr": 7715820,
+  "avg_revenue_per_active_customer_pkr": 30740.32,
+  "median_customer_revenue_pkr": 25500,
+  "top_customers": [
+    {
+      "customer_code": "CUST-045",
+      "revenue_pkr": 135480,
+      "share_of_total_pct": 1.76
+    },
+    {
+      "customer_code": "CUST-182",
+      "revenue_pkr": 121880,
+      "share_of_total_pct": 1.58
+    },
+    {
+      "customer_code": "CUST-140",
+      "revenue_pkr": 116600,
+      "share_of_total_pct": 1.51
+    },
+    {
+      "customer_code": "CUST-300",
+      "revenue_pkr": 104450,
+      "share_of_total_pct": 1.35
+    },
+    {
+      "customer_code": "CUST-070",
+      "revenue_pkr": 100360,
+      "share_of_total_pct": 1.3
+    },
+    {
+      "customer_code": "CUST-272",
+      "revenue_pkr": 97480,
+      "share_of_total_pct": 1.26
+    },
+    {
+      "customer_code": "CUST-012",
+      "revenue_pkr": 95480,
+      "share_of_total_pct": 1.24
+    },
+    {
+      "customer_code": "CUST-259",
+      "revenue_pkr": 85700,
+      "share_of_total_pct": 1.11
+    },
+    {
+      "customer_code": "CUST-023",
+      "revenue_pkr": 83030,
+      "share_of_total_pct": 1.08
+    },
+    {
+      "customer_code": "CUST-191",
+      "revenue_pkr": 82110,
+      "share_of_total_pct": 1.06
+    }
+  ],
+  "top_10_customers_share_pct": 13.25,
+  "channel_category_revenue_pkr": {
+    "In-Store x Electronics": 858850,
+    "In-Store x Furniture": 593520,
+    "In-Store x Kitchen": 401140,
+    "In-Store x Stationery": 62160,
+    "Online x Electronics": 1571350,
+    "Online x Furniture": 940320,
+    "Online x Kitchen": 845600,
+    "Online x Stationery": 94200,
+    "Phone x Electronics": 1129750,
+    "Phone x Furniture": 556140,
+    "Phone x Kitchen": 578190,
+    "Phone x Stationery": 84600
+  },
+  "online_electronics_revenue_pkr": 1571350,
+  "online_electronics_share_of_half_pct": 20.37,
+  "online_electronics_share_of_electronics_pct": 44.14,
+  "prior_year_revenue_pkr": {
+    "2026-01": 836550,
+    "2026-02": 795100,
+    "2026-03": 845850,
+    "2026-04": 903650,
+    "2026-05": 828900,
+    "2026-06": 1000280
+  },
+  "prior_year_half_total_pkr": 5210330,
+  "running_total_pkr": {
+    "2026-01": 962950,
+    "2026-02": 1932330,
+    "2026-03": 2921940,
+    "2026-04": 4445950,
+    "2026-05": 5976640,
+    "2026-06": 7715820
+  },
+  "selected_categories": [
+    "Electronics",
+    "Furniture"
+  ],
+  "selected_total_pkr": 5649930,
+  "selected_share_of_grand_pct": 73.23,
+  "category_selected_share": {
+    "Electronics": {
+      "revenue_pkr": 3559950,
+      "share_of_grand_total_pct": 46.14,
+      "share_of_selected_pct": 63.01
+    },
+    "Furniture": {
+      "revenue_pkr": 2089980,
+      "share_of_grand_total_pct": 27.09,
+      "share_of_selected_pct": 36.99
+    },
+    "Kitchen": {
+      "revenue_pkr": 1824930,
+      "share_of_grand_total_pct": 23.65,
+      "share_of_selected_pct": null
+    },
+    "Stationery": {
+      "revenue_pkr": 240960,
+      "share_of_grand_total_pct": 3.12,
+      "share_of_selected_pct": null
+    }
+  },
+  "broken_revenue_pkr": 1936670820,
+  "correct_revenue_pkr": 7715820,
+  "broken_vs_correct_ratio": 251.0,
+  "measure_rows": {
+    "m01": 6,
+    "m02": 4,
+    "m03": 6,
+    "m04": 4,
+    "m05": 251,
+    "m06": 12,
+    "m07": 6,
+    "m08": 6,
+    "m09": 4,
+    "m10": 2
+  }
+}

@@ -1,0 +1,465 @@
+// ============================================================
+// Mini #29 — Power BI DAX Filter Context & CALCULATE Pack
+// 10 filter-context DAX measures, each with a worked example
+// and a verified answer on SAMPLE data (fictional shop "Noor
+// Electronics", Jan 2025 – Jun 2026; headline period Jan–Jun
+// 2026 unless stated otherwise).
+// SAMPLE / DEMO data only — never claimed as real client work.
+//
+// HOW TO USE: paste each measure into Power BI Desktop with
+// Modelling → New measure (or paste the whole file's measures
+// one by one). The full step-by-step build is in
+// outputs/powerbi_build_guide.md. Every measure's expected value
+// below was verified against an independent SQL cross-check
+// (sql/m01..m10) — paste the measure, filter to Jan–Jun 2026,
+// and the card must show the value printed here.
+//
+// This pack is the filter-context companion to Mini #26 and
+// Mini #28: it uses the SAME Noor Electronics monthly series
+// (same CSVs, same numbers), so every value here agrees with
+// Mini #26 and Mini #28. Mini #26 taught the 10 business
+// measures; Mini #28 taught the 10 time functions; this pack
+// teaches the engine underneath both of them — filter context,
+// CALCULATE, and context transition. If Mini #26 and Mini #28
+// are the vocabulary, this pack is the grammar.
+//
+// MODEL (see outputs/model_diagram.png):
+//   order_items [line] ──< orders [order] ──< customers
+//   order_items ──< products        targets ──< 'Date'
+//   'Date' is a proper Date table (CALENDAR), marked as a date
+//   table. Relationships are single-direction, one-to-many.
+// ============================================================
+
+
+// ----------------------------------------------------------
+// BASE MEASURE — Total Revenue
+// Not a filter-context measure: the base every measure in
+// this pack is built on (same as Mini #26 M01 and Mini #28's
+// base, repeated here so this pack is standalone — paste this
+// first, then M01..M10).
+//   the total money taken in the current filter context.
+// VERIFIED VALUE (Jan–Jun 2026): PKR 7,715,820
+//   (550 orders, 1,016 lines; SQL cross-check sql/m01.)
+// COMMON MISTAKE: SUM ( order_items[unit_price_pkr] ) — the
+// catalogue price, not the money taken. That forgets both the
+// quantity and the order discount.
+// ----------------------------------------------------------
+Total Revenue =
+SUM ( order_items[Net Revenue] )
+
+
+// ----------------------------------------------------------
+// CALCULATED COLUMN — Net Revenue (on order_items)
+// Not a measure: a column, computed once per line when the data
+// loads. Every revenue measure below sums this column, so the
+// discount logic lives in exactly one place.
+//   line net = quantity × unit price × (1 − order discount)
+// RELATED pulls the discount from the order the line belongs to.
+// Verified: the column sums to PKR 7,715,820 for Jan–Jun 2026
+// (see the base measure) and to PKR 18,547,390 for the full
+// Jan 2025–Jun 2026 period.
+// COMMON MISTAKE: putting the discount on the line instead of the
+// order — the source discounts whole orders, so a line-level
+// discount column would be invented data.
+// ----------------------------------------------------------
+/*
+Net Revenue =
+order_items[quantity]
+    * order_items[unit_price_pkr]
+    * ( 1 - RELATED ( orders[discount_pct] ) )
+*/
+
+
+// ----------------------------------------------------------
+// DATE TABLE — 'Date' (CALENDAR)
+// The same Date table as Mini #28. Filter context in this pack
+// is demonstrated on months and years, so the table must cover
+// 2025 as well as 2026: M07 shifts the year filter back to
+// 2025, and a Date table that starts in 2026 makes it return
+// blank. Mark it as a date table (Table tools → Mark as date
+// table → Date) after creating it.
+// ----------------------------------------------------------
+/*
+Date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2025, 1, 1 ), DATE ( 2026, 6, 30 ) ),
+    "Year", YEAR ( [Date] ),
+    "MonthNo", MONTH ( [Date] ),
+    "Month", FORMAT ( [Date], "mmm yyyy" ),
+    "Quarter", "Q" & FORMAT ( [Date], "q" )
+)
+*/
+
+
+// ----------------------------------------------------------
+// M01 — Revenue All Months (CALCULATE + filter override)
+// WHAT IT DOES: the half's total revenue, shown on EVERY month
+// row of a monthly visual. CALCULATE takes the filter context
+// the visual hands it (one month) and REPLACES the Month filter
+// with ALL('Date'[Month]) — "forget which month, keep the
+// rest". The number stops moving with the month and becomes the
+// total for the whole filtered period instead.
+// WHEN TO USE: the denominator of a "share of the half" card;
+// any "vs the period total" comparison; the flat reference line
+// behind a monthly chart; checking that a visual's filter is
+// really doing what you think it is.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m01):
+//   Jan 7,715,820 · Feb 7,715,820 · Mar 7,715,820 ·
+//   Apr 7,715,820 · May 7,715,820 · Jun 7,715,820.
+//   (The monthly revenues themselves are Jan 962,950 ·
+//   Feb 969,380 · Mar 989,610 · Apr 1,524,010 · May 1,530,690 ·
+//   Jun 1,739,180 — the measure ignores exactly those.)
+// COMMON MISTAKE: ALL ( 'Date' ) instead of ALL ( 'Date'[Month] )
+// — removing the filter on the whole Date table also removes
+// the Jan–Jun 2026 slicer, so the measure returns the full
+// 18-month total PKR 18,547,390 instead of the half's
+// PKR 7,715,820. Override exactly the filter you mean to
+// override, no more.
+// ----------------------------------------------------------
+Revenue All Months =
+CALCULATE (
+    [Total Revenue],
+    ALL ( 'Date'[Month] )
+)
+
+
+// ----------------------------------------------------------
+// M02 — Revenue All Categories (ignoring a slicer)
+// WHAT IT DOES: the half's total revenue, shown on EVERY
+// category row of a category visual — even when a slicer has
+// a category selected. CALCULATE with ALL(products[category])
+// removes the category filter the slicer (or the visual's own
+// rows) puts on, so every row shows the same grand total:
+// PKR 7,715,820 next to Electronics' own PKR 3,559,950.
+// WHEN TO USE: the grand-total column beside a breakdown; the
+// denominator of every "% of total" measure (M04 is built on
+// exactly this); any card that must stay put while the reader
+// plays with the category slicer.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m02):
+//   Electronics 7,715,820 · Furniture 7,715,820 ·
+//   Kitchen 7,715,820 · Stationery 7,715,820.
+//   (The categories' own revenues are Electronics 3,559,950 ·
+//   Furniture 2,089,980 · Kitchen 1,824,930 · Stationery
+//   240,960 — the measure ignores exactly those.)
+// COMMON MISTAKE: ALL ( products ) instead of
+// ALL ( products[category] ) — removing the filter on the
+// whole products table also removes a product-name filter, so
+// a visual filtered to one product still shows the grand
+// total. Same lesson as M01: override exactly the column you
+// mean. The second classic mistake is writing the measure
+// without CALCULATE at all — SUM ( order_items[Net Revenue] )
+// in a category row returns that category's revenue, not the
+// total, because a bare aggregation never changes the filter
+// context it is handed.
+// ----------------------------------------------------------
+Revenue All Categories =
+CALCULATE (
+    [Total Revenue],
+    ALL ( products[category] )
+)
+
+
+// ----------------------------------------------------------
+// M03 — Electronics Revenue (CALCULATE filter)
+// WHAT IT DOES: revenue for ONE category, in a single measure,
+// wherever it is placed. CALCULATE adds a filter —
+// products[category] = "Electronics" — on top of whatever
+// filter context already exists, so the measure returns
+// Electronics' revenue for the current month, quarter or half,
+// and returns it even in a visual that has no category on it
+// at all. The half total is PKR 3,559,950, 46.14% of the half.
+// WHEN TO USE: a KPI card for one category, channel or region;
+// a "vs Electronics" benchmark column; any time one slice of
+// the business deserves its own named number instead of a
+// slicer the reader must remember to set.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m03):
+//   Jan 435,250 · Feb 517,800 · Mar 541,000 ·
+//   Apr 611,750 · May 671,800 · Jun 782,350.
+//   Half total: PKR 3,559,950 (46.14% of PKR 7,715,820).
+// COMMON MISTAKE: FILTER ( products, products[category] =
+// "Electronics" ) wrapped in CALCULATE when a plain filter
+// argument does the same thing — the extra FILTER is slower
+// and, inside an iterator, changes which rows are visible in
+// ways that surprise beginners. A direct filter argument in
+// CALCULATE is the idiomatic form; keep FILTER for conditions
+// a plain argument cannot express (a comparison against a
+// measure, for example).
+// ----------------------------------------------------------
+Electronics Revenue =
+CALCULATE (
+    [Total Revenue],
+    products[category] = "Electronics"
+)
+
+
+// ----------------------------------------------------------
+// M04 — Revenue Share % (filter-context demo)
+// WHAT IT DOES: each category's share of the half's revenue,
+// as a percent. The numerator is [Total Revenue] in the
+// current filter context (the category on the row); the
+// denominator is M02 — the same measure with the category
+// filter removed — so the division is "this row's revenue /
+// the whole half's revenue". Electronics 46.14%, Furniture
+// 27.09%, Kitchen 23.65%, Stationery 3.12%. The shares sum to
+// exactly 100.00%.
+// WHEN TO USE: every "what share" question — category mix,
+// channel mix, city mix; the percent labels on a breakdown
+// chart; the sentence "Electronics is nearly half the shop".
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m04):
+//   Electronics 46.14% · Furniture 27.09% · Kitchen 23.65% ·
+//   Stationery 3.12%. Shares sum to 100.00%.
+// COMMON MISTAKE: DIVIDE ( [Total Revenue], [Total Revenue] )
+// — numerator and denominator in the SAME filter context, so
+// every row divides a number by itself and returns 100%.
+// The denominator must be evaluated in a DIFFERENT filter
+// context, and only CALCULATE can change the context. This is
+// the single most common DAX bug in the wild: a share measure
+// that reads 100% everywhere.
+// ----------------------------------------------------------
+Revenue Share % =
+DIVIDE (
+    [Total Revenue],
+    CALCULATE (
+        [Total Revenue],
+        ALL ( products[category] )
+    )
+)
+
+
+// ----------------------------------------------------------
+// M05 — Customer Revenue, SUMX + CALCULATE (context transition)
+// WHAT IT DOES: iterates the customers who ordered in the
+// current filter context (251 in Jan–Jun 2026) and, for each
+// one, evaluates [Total Revenue] — and CALCULATE turns the
+// row context of the iteration into a filter context, so each
+// customer contributes only THEIR OWN revenue. The sum is the
+// half total again, PKR 7,715,820 — which is the proof the
+// transition worked: 251 separate customer revenues, added up,
+// equal the total. The biggest customer, CUST-045, spent
+// PKR 135,480; the median customer spent PKR 25,500; the
+// average is PKR 30,740.32; the top 10 customers are 13.25%
+// of the half.
+// WHEN TO USE: any per-customer (or per-product, per-order)
+// aggregation — average revenue per customer, top-N customer
+// tables, "revenue from customers who bought X" logic; the
+// pattern behind every iterator that needs a measure inside it.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m05):
+//   SUMX total: PKR 7,715,820 (= [Total Revenue]).
+//   Active customers: 251. Average per customer: PKR 30,740.32.
+//   Median customer: PKR 25,500. Top customer CUST-045:
+//   PKR 135,480. Top 10 customers: 13.25% of the half.
+// COMMON MISTAKE: SUMX ( VALUES ( customers[customer_code] ),
+// SUM ( order_items[Net Revenue] ) ) — a bare SUM inside the
+// iterator (see M10). Without CALCULATE the row context never
+// becomes a filter context, SUM returns the whole half's total
+// for every customer, and the result is 251 × too big.
+// ----------------------------------------------------------
+Customer Revenue (SUMX) =
+SUMX (
+    VALUES ( customers[customer_code] ),
+    CALCULATE ( [Total Revenue] )
+)
+
+
+// ----------------------------------------------------------
+// M06 — Online Electronics Revenue (CALCULATE, multiple filters)
+// WHAT IT DOES: revenue where TWO conditions hold at once —
+// channel is Online AND category is Electronics. CALCULATE
+// takes several filter arguments and ANDs them: each one
+// narrows the filter context a step further. The answer is
+// PKR 1,571,350: 20.37% of the half, and 44.14% of all
+// Electronics revenue — the shop's single biggest
+// channel × category cell.
+// WHEN TO USE: any two-way slice — channel × category, city ×
+// product, month × discount band; the "where exactly is the
+// money" cell in a matrix visual; a KPI card for one
+// combination ("online Electronics") that a single slicer
+// cannot express.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m06):
+//   Online × Electronics: PKR 1,571,350.
+//   (Full 3 × 4 matrix in sql/m06: Online 3,451,470 · Phone
+//   2,348,680 · In-Store 1,915,670; Electronics 3,559,950 ·
+//   Furniture 2,089,980 · Kitchen 1,824,930 · Stationery
+//   240,960. Every row of the matrix sums to PKR 7,715,820.)
+// COMMON MISTAKE: two CALCULATE calls nested to add two filters
+// — CALCULATE ( CALCULATE ( [Total Revenue], channel = "Online" ),
+// category = "Electronics" ) — which works but hides the
+// intent, and in longer chains the inner filter can be
+// overridden by the outer one in ways that are hard to read.
+// One CALCULATE, one filter argument per condition, is the
+// form to write. The other classic mistake is putting the two
+// conditions in one FILTER with OR when the question asked for
+// AND — that returns Online-everything plus
+// Electronics-everywhere, PKR 5,011,070, not the cell.
+// ----------------------------------------------------------
+Online Electronics Revenue =
+CALCULATE (
+    [Total Revenue],
+    orders[channel] = "Online",
+    products[category] = "Electronics"
+)
+
+
+// ----------------------------------------------------------
+// M07 — Prior Year Revenue, Date Filter (CALCULATE + date filter)
+// WHAT IT DOES: the same period one year ago, reached by
+// overriding the YEAR filter directly: CALCULATE (
+// [Total Revenue], 'Date'[Year] = MAX ( 'Date'[Year] ) - 1 ).
+// The year comes from the filter context itself — the visual's
+// own year, minus one — so in a monthly visual the Month
+// filter stays put, June 2026 shows June 2025's PKR 1,000,280
+// and the half shows Jan–Jun 2025's PKR 5,210,330. This is the
+// same answer Mini #28's M04 gives with SAMEPERIODLASTYEAR —
+// two routes to one number, and this pack proves they agree.
+// WHEN TO USE: any "same period last year" comparison when you
+// want the shift spelled out in plain DAX instead of hidden
+// inside a time-intelligence function; year-over-year cards on
+// a model whose Date table is not marked as a date table
+// (SAMEPERIODLASTYEAR needs the mark; a plain year filter
+// does not).
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m07):
+//   Jan 836,550 · Feb 795,100 · Mar 845,850 ·
+//   Apr 903,650 · May 828,900 · Jun 1,000,280.
+//   Half total: PKR 5,210,330 (H1 2026 is +48.09% on it).
+// COMMON MISTAKE: 'Date'[Year] = 2025 — a hard-coded year that
+// silently goes stale every January, and returns the wrong
+// year the moment the visual moves. The year must come from
+// the filter context (the visual's own year, minus one), not
+// from a literal typed into the measure. The second mistake is
+// filtering the year but forgetting the visual also filters
+// the month — with no month on the visual, this measure
+// returns the whole of 2025, PKR 10,831,570, and the YoY
+// comparison reads -28.77% instead of +48.09%.
+// ----------------------------------------------------------
+Prior Year Revenue (Date Filter) =
+CALCULATE (
+    [Total Revenue],
+    'Date'[Year] = MAX ( 'Date'[Year] ) - 1
+)
+
+
+// ----------------------------------------------------------
+// M08 — Running Total Revenue (evaluation context)
+// WHAT IT DOES: a running total that accumulates month by
+// month — the same numbers as Mini #28's YTD, built by hand
+// so the evaluation context is visible: CALCULATE (
+// [Total Revenue], FILTER ( ALL ( 'Date'[Date] ),
+// 'Date'[Date] <= MAX ( 'Date'[Date] ) ) ). For each month
+// row, MAX gives the row's own last day, FILTER keeps every
+// date up to and including it, and CALCULATE sums those dates.
+// June's running total is the half: PKR 7,715,820.
+// WHEN TO USE: running totals on any grain — cumulative
+// revenue, cumulative sign-ups, "how much have we banked so
+// far this year"; the line on a monthly chart that only ever
+// goes up; any cumulative KPI where the built-in TOTALYTD is
+// not the shape you need (a running total over a custom
+// period, for example).
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m08):
+//   Jan 962,950 · Feb 1,932,330 · Mar 2,921,940 ·
+//   Apr 4,445,950 · May 5,976,640 · Jun 7,715,820.
+// COMMON MISTAKE: 'Date'[Date] <= MAX ( 'Date'[Date] )
+// without the ALL — the FILTER then runs inside the row's own
+// filter context, sees only that one month, and the "running
+// total" is just the month's revenue again. The ALL is what
+// opens the window to the whole half; the <= is what closes
+// it at the current month. Both halves are load-bearing. The
+// second mistake is comparing the text 'Date'[Month] column
+// ("Apr 2026" <= "Jun 2026") instead of the Date — text
+// compares alphabetically, so "Feb" sorts after "Apr" and the
+// running total scrambles. Compare dates, never month names.
+// ----------------------------------------------------------
+Running Total Revenue =
+CALCULATE (
+    [Total Revenue],
+    FILTER (
+        ALL ( 'Date'[Date] ),
+        'Date'[Date] <= MAX ( 'Date'[Date] )
+    )
+)
+
+
+// ----------------------------------------------------------
+// M09 — Share of Selected Categories % (ALLSELECTED)
+// WHAT IT DOES: each category's share of the categories the
+// reader has SELECTED — not of the whole shop. ALLSELECTED
+// keeps the slicer's selection and removes only the visual's
+// own row filter, so with Electronics + Furniture selected the
+// denominator is PKR 5,649,930 (73.23% of the half) and the
+// shares are Electronics 63.01% and Furniture 36.99% — the
+// two selected categories now sum to 100% between themselves.
+// With no slicer selection, ALLSELECTED is the grand total and
+// M09 equals M04.
+// WHEN TO USE: "share of what you are looking at" — a percent
+// that must follow the slicer instead of ignoring it; the
+// difference between "Electronics is 46.14% of the shop" and
+// "Electronics is 63.01% of the two categories you selected";
+// any visual where the denominator must be the selection, not
+// the world.
+// VERIFIED VALUES (Jan–Jun 2026, selection Electronics +
+// Furniture; SQL cross-check sql/m09):
+//   Selected total: PKR 5,649,930 (73.23% of the half).
+//   Electronics: 63.01% of selected (46.14% of grand).
+//   Furniture: 36.99% of selected (27.09% of grand).
+//   Kitchen and Stationery are outside the selection, so their
+//   share-of-selected is blank — not zero.
+// COMMON MISTAKE: ALL instead of ALLSELECTED — the denominator
+// becomes the grand total whatever the reader selects, so the
+// "share of selected" never moves and the slicer looks broken.
+// The reverse mistake is ALLSELECTED where ALL belongs: a
+// "% of total" card that changes when the reader touches the
+// slicer is answering a different question than the one on its
+// label.
+// ----------------------------------------------------------
+Share of Selected Categories % =
+DIVIDE (
+    [Total Revenue],
+    CALCULATE (
+        [Total Revenue],
+        ALLSELECTED ( products[category] )
+    )
+)
+
+
+// ----------------------------------------------------------
+// M10 — THE TEACHING CONTRAST: without CALCULATE vs with it
+// WHAT IT DOES: the same SUMX, written two ways, to show what
+// CALCULATE actually does. WITHOUT it, SUM inside the iterator
+// never sees the row context: every one of the 251 customers
+// contributes the WHOLE half's total, and the sum is
+// 251 × PKR 7,715,820 = PKR 1,936,670,820 — a number 251 times
+// too big, with no error and no warning. WITH it, CALCULATE
+// performs context transition — each row context becomes a
+// filter context — each customer contributes only their own
+// revenue, and the sum is the correct PKR 7,715,820.
+// WHEN TO USE: this pair is the teaching demo, not a pair to
+// ship — paste both into a table visual, watch the broken one
+// read 251× too big, then delete it. In production, the rule
+// is simple: a measure or aggregation inside an iterator over
+// another table needs CALCULATE, or it is reading the wrong
+// rows. M05 is the working form of this measure; M10 is the
+// proof of why M05 is written that way.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m10):
+//   WITHOUT CALCULATE (broken): PKR 1,936,670,820
+//   (251 customers × PKR 7,715,820).
+//   WITH CALCULATE (correct): PKR 7,715,820.
+//   Ratio: 251.00× — exactly the active-customer count.
+// COMMON MISTAKE: this IS the common mistake — the most
+// expensive silent error in DAX. A SUM (or any aggregation)
+// inside SUMX / ADDCOLUMNS / FILTER over a table that is not
+// the table being summed reads the whole filter context, not
+// the current row. There is no error message; the only defence
+// is the check: does the iterated total equal [Total Revenue]?
+// If it is N times too big, N is the row count, and a
+// CALCULATE is missing.
+// ----------------------------------------------------------
+Revenue per Customer (BROKEN — no CALCULATE) =
+SUMX (
+    VALUES ( customers[customer_code] ),
+    SUM ( order_items[Net Revenue] )
+)
+
+Revenue per Customer (CORRECT — with CALCULATE) =
+SUMX (
+    VALUES ( customers[customer_code] ),
+    CALCULATE ( [Total Revenue] )
+)

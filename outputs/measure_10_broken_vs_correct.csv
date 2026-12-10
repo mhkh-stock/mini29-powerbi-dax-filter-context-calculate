@@ -1,0 +1,3 @@
+version,revenue_pkr,customers_counted
+WITHOUT CALCULATE (broken),1936670820,251
+WITH CALCULATE (correct),7715820,251

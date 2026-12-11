@@ -1,6 +1,6 @@
 # Mini #29 — Power BI DAX Filter Context & CALCULATE Pack
 
-**Status:** built, verified locally — publish pending
+**Status:** built, verified and published on GitHub.
 
 **SAMPLE / DEMO data only.** Fictional store, fictional sales,
 fictional targets. Never claimed as real client work.
@@ -108,7 +108,7 @@ actually mean?"
 | Running total, H1 2026 | Jan 962,950 · Feb 1,932,330 · Mar 2,921,940 · Apr 4,445,950 · May 5,976,640 · Jun 7,715,820 |
 | Prior-year months, H1 2025 | Jan 836,550 · Feb 795,100 · Mar 845,850 · Apr 903,650 · May 828,900 · Jun 1,000,280 |
 | M10 broken vs correct | PKR 1,936,670,820 broken vs PKR 7,715,820 correct — 251.00× too big |
-| Checks | 415 checks, all passing — run `python3 src/checks.py` |
+| Checks | 405 checks, all passing — run `python3 src/checks.py` |
 
 ## The 10 measures
 
@@ -210,7 +210,7 @@ actually mean?"
 | M09 Share of Selected Categories % (Electronics) | 63.01% |
 | M10 Revenue per Customer, WITH CALCULATE | PKR 7,715,820 |
 | M10 Revenue per Customer, WITHOUT CALCULATE | PKR 1,936,670,820 |
-| Checks | 415 checks, all passing — run `python3 src/checks.py` |
+| Checks | 405 checks, all passing — run `python3 src/checks.py` |
 
 Verification: `python3 src/checks.py` — every headline number is
 recomputed from the raw CSVs with the standard library only (no

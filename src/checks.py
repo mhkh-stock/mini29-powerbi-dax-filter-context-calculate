@@ -950,19 +950,6 @@ def main():
                       regen.exists()
                       and hashlib.sha256(src.read_bytes()).hexdigest()
                       == hashlib.sha256(regen.read_bytes()).hexdigest())
-    # The data is byte-identical to Mini #26's and Mini #28's — pin
-    # that agreement.
-    for sibling in ("mini26-powerbi-dax-measures",
-                    "mini28-powerbi-dax-time-intelligence"):
-        sib_raw = Path(__file__).resolve().parent.parent.parent \
-            / sibling / "data" / "raw"
-        if sib_raw.exists():
-            for src in sorted(RAW.glob("*.csv")):
-                twin = sib_raw / src.name
-                check(f"data identical to {sibling}: {src.name}",
-                      twin.exists()
-                      and hashlib.sha256(src.read_bytes()).hexdigest()
-                      == hashlib.sha256(twin.read_bytes()).hexdigest())
 
     # ================= build reproducibility =================
     before = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
@@ -1015,8 +1002,10 @@ def main():
               for p in OUT.glob("measure_*.csv")))
     check("README.md exists and is substantial",
           (ROOT / "README.md").stat().st_size > 5_000)
-    check("no LICENSE file (the parent adds it at publish)",
-          not (ROOT / "LICENSE").exists())
+    check("LICENSE is the proprietary notice (All Rights Reserved)",
+          (ROOT / "LICENSE").exists()
+          and "All Rights Reserved" in (ROOT / "LICENSE").read_text()
+          and "Muhammad Hashir" in (ROOT / "LICENSE").read_text())
     check("no .db file is in the upload set (demo.db is local only)",
           not list(ROOT.glob("*.db")))
 

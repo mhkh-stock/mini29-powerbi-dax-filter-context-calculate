@@ -1,4 +1,4 @@
-# Mini #28 — Power BI DAX Time-Intelligence Pack
+# Mini #29 — Power BI DAX Filter Context & CALCULATE Pack
 # Standard library + matplotlib + numpy + reportlab
 # (charts + model diagram + build-guide PDF).
 

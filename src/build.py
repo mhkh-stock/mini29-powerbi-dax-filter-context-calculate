@@ -270,25 +270,36 @@ def build_charts(m01, m02, m03, m04, m05, m06, m08, m10):
     print("wrote chart_broken_vs_correct.png")
 
     # 5 — channel x category grouped bars (M06)
-    channels = ["Online", "Phone", "In-Store"]
-    categories = ["Electronics", "Furniture", "Kitchen", "Stationery"]
     matrix = {(r[0], r[1]): r[2] for r in m06}
+    # Axes from the data (preferred order first, extras after); a
+    # missing channel x category cell is 0, not a KeyError.
+    channels = [c for c in ("Online", "Phone", "In-Store")
+                if c in {r[0] for r in m06}] + \
+        sorted({r[0] for r in m06} - {"Online", "Phone", "In-Store"})
+    categories = [c for c in ("Electronics", "Furniture", "Kitchen",
+                              "Stationery")
+                  if c in {r[1] for r in m06}] + \
+        sorted({r[1] for r in m06}
+               - {"Electronics", "Furniture", "Kitchen", "Stationery"})
     colors = {"Electronics": "#1f6f4a", "Furniture": "#2471a3",
               "Kitchen": "#7d3c98", "Stationery": "#95a5a6"}
+    extra = ["#c0392b", "#17becf", "#bcbd22", "#e377c2"]
     x = np.arange(len(channels))
-    w = 0.19
+    w = 0.76 / max(len(categories), 1)
     fig, ax = plt.subplots(figsize=(10, 5.2))
     for i, cat in enumerate(categories):
-        vals = [matrix[(ch, cat)] for ch in channels]
-        ax.bar(x + (i - 1.5) * w, vals, w, color=colors[cat],
+        vals = [matrix.get((ch, cat), 0) for ch in channels]
+        ax.bar(x + (i - (len(categories) - 1) / 2) * w, vals, w,
+               color=colors.get(cat, extra[i % len(extra)]),
                edgecolor="white", label=cat)
     ax.set_xticks(x)
     ax.set_xticklabels(channels)
     ax.set_ylabel("Net revenue (PKR)")
     ax.yaxis.set_major_formatter(millions)
     ax.set_ylim(0, max(matrix.values()) * 1.2)
-    ax.set_title("Channel x category — Online x Electronics "
-                 "PKR 1,571,350 is the biggest cell",
+    big = max(matrix, key=matrix.get)
+    ax.set_title(f"Channel x category — {big[0]} x {big[1]} "
+                 f"PKR {matrix[big]:,} is the biggest cell",
                  fontsize=11, pad=12)
     ax.legend(fontsize=9)
     fig.tight_layout()

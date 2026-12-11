@@ -1009,6 +1009,10 @@ def main():
     check("no .db file is in the upload set (demo.db is local only)",
           not list(ROOT.glob("*.db")))
 
+    # regression: requirements are pinned (reproducible install)
+    _req = (ROOT / "requirements.txt").read_text()
+    check("requirements.txt pins matplotlib/numpy/reportlab",
+          all(x in _req for x in ("matplotlib==", "numpy==", "reportlab==")))
     # ================= suite size floor + README count ==============
     # The README states the exact check count; these two checks keep
     # that claim true — a future shrink below the known-good size, or

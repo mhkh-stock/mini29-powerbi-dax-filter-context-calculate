@@ -2,6 +2,8 @@
 # Standard library + matplotlib + numpy + reportlab
 # (charts + model diagram + build-guide PDF).
 
-matplotlib
-numpy
-reportlab
+# Pinned to versions proven in a clean Python 3.12 venv rebuild
+# (matplotlib/reportlab as in Mini #25, numpy as in Mini #27).
+matplotlib==3.8.4
+numpy==1.26.4
+reportlab==5.1.3
